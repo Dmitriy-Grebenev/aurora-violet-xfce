@@ -1,0 +1,333 @@
+/* ============================================================
+   Aurora Violet — GTK3 overrides
+   Референс: violet_mountains.jpg
+   Бирюза #2DD4BF · аква #22D3EE · индиго #6366F1
+   фиолет #8B5CF6 · пурпур #A855F7 · магента #E879F9
+   ============================================================ */
+
+@define-color aurora_teal        #2DD4BF;
+@define-color aurora_teal_dim    #14B8A6;
+@define-color aurora_teal_soft   #5EEAD4;
+@define-color aurora_aqua        #22D3EE;
+@define-color aurora_indigo      #6366F1;
+@define-color aurora_violet      #8B5CF6;
+@define-color aurora_purple      #A855F7;
+@define-color aurora_magenta     #E879F9;
+@define-color aurora_ink         #07030F;
+@define-color aurora_bg          #0A0420;
+@define-color aurora_surface     #170A33;
+@define-color aurora_surface_2   #241046;
+@define-color aurora_text        #F0EAFF;
+@define-color aurora_text_dim    #B6A3E8;
+
+/* активный индикатор docklike */
+@define-color active_indicator_color   #2DD4BF;
+@define-color inactive_indicator_color rgba(182, 163, 232, 0.50);
+
+/* --- глобальные цвета темы --- */
+@define-color theme_bg_color            #0A0420;
+@define-color theme_base_color          #0D0526;
+@define-color theme_fg_color            #F0EAFF;
+@define-color theme_text_color          #F0EAFF;
+@define-color theme_selected_bg_color   #14B8A6;
+@define-color theme_selected_fg_color   #05030D;
+@define-color theme_unfocused_bg_color  #0A0420;
+@define-color theme_unfocused_base_color #0D0526;
+@define-color insensitive_fg_color      #7A67A8;
+@define-color link_color                #22D3EE;
+@define-color wm_title                  #F0EAFF;
+@define-color borders                   rgba(139, 92, 246, 0.32);
+@define-color unfocused_borders         rgba(139, 92, 246, 0.18);
+
+/* выделение текста */
+*:selected,
+*:selected:focus {
+    background-color: #14B8A6;
+    background-image: linear-gradient(90deg, #14B8A6, #6366F1 55%, #A855F7);
+    color: #05030D;
+}
+
+/* ссылки */
+*:link,
+*:visited { color: #22D3EE; }
+*:link:hover { color: #67E8F9; }
+
+/* ---------- headerbar: тёмное стекло бирюза → фиолет ---------- */
+headerbar,
+.titlebar {
+    background-color: #170A33;
+    background-image: linear-gradient(115deg,
+        rgba(45, 212, 191, 0.26) 0%,
+        rgba(36, 16, 70, 0.72) 38%,
+        rgba(99, 102, 241, 0.20) 68%,
+        rgba(232, 121, 249, 0.26) 100%);
+    box-shadow: inset 0 -1px 0 rgba(45, 212, 191, 0.45),
+                inset 0 1px 0 rgba(232, 121, 249, 0.25);
+}
+headerbar:backdrop,
+.titlebar:backdrop {
+    background-image: linear-gradient(115deg,
+        rgba(20, 184, 166, 0.10) 0%,
+        rgba(16, 7, 36, 0.92) 48%,
+        rgba(139, 92, 246, 0.10) 100%);
+    box-shadow: inset 0 -1px 0 rgba(139, 92, 246, 0.22);
+}
+
+/* ---------- панель: тёмно-фиолетовый верхний бар на всю ширину ---------- */
+/* Фон задаёт XFCE (background-rgba) и раздаёт его wrapper-плагинам:
+   так вся полоса остаётся одного цвета без стыков. */
+#XfcePanelWindow {
+    border: none;
+    border-bottom: 1px solid rgba(94, 234, 212, 0.28);
+    border-radius: 0;
+    box-shadow: none;
+}
+.xfce4-panel.background {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+.xfce4-panel label {
+    color: #F0EAFF;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+/* Панель: убираем фоновые кружки и тени у кнопок-плагинов во всех состояниях.
+   background-image не трогаем — docklike/whisker рисуют им сами иконки. */
+.xfce4-panel button,
+.xfce4-panel button.flat,
+.xfce4-panel button.image-button,
+.xfce4-panel button:hover,
+.xfce4-panel button:active,
+.xfce4-panel button:checked,
+.xfce4-panel button:focus,
+.xfce4-panel button:disabled {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    -gtk-icon-shadow: none;
+    text-shadow: none;
+    outline: none;
+    animation: none;
+}
+
+/* плагины живут в отдельных wrapper-процессах: чистим их корневые
+   контейнеры, чтобы не было тёмных прямоугольников и теней */
+#actions-button,
+#pulseaudio-button,
+#sn-button,
+#xfce4-power-manager-plugin {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+}
+
+/* разделители-плагины нужны только для раскладки, а не как линии */
+.xfce4-panel separator {
+    background: none;
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    color: transparent;
+}
+
+/* правый кластер: немного воздуха вокруг звука, батареи, трея и кнопки питания */
+#pulseaudio-button,
+#xfce4-power-manager-plugin,
+#actions-button,
+#sn-button {
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
+/* трей: чуть уменьшаем иконки, чтобы bluetooth и соседи не вылезали за панель */
+#sn-button image,
+#sn-button-box image {
+    -gtk-icon-transform: scale(0.82);
+}
+
+.xfce4-panel .tasklist button {
+    border-radius: 11px;
+    transition: none;
+}
+.xfce4-panel .tasklist button:hover {
+    background-image: linear-gradient(180deg, rgba(45, 212, 191, 0.28), rgba(139, 92, 246, 0.28));
+    background-color: transparent;
+}
+.xfce4-panel .tasklist button:checked {
+    background-image: linear-gradient(135deg, rgba(20, 184, 166, 0.90), rgba(139, 92, 246, 0.90));
+    background-color: transparent;
+}
+
+/* docklike */
+.docklike-plugin button {
+    border-radius: 12px;
+    background-image: none;
+    background-color: transparent;
+    border-color: transparent;
+}
+.docklike-plugin button:hover {
+    background-image: linear-gradient(180deg, rgba(45, 212, 191, 0.30), rgba(139, 92, 246, 0.32));
+    background-color: transparent;
+}
+.docklike-plugin .active,
+.docklike-plugin button:checked {
+    background-image: linear-gradient(180deg, rgba(45, 212, 191, 0.22), rgba(232, 121, 249, 0.22));
+    background-color: transparent;
+}
+
+/* ---------- меню Whisker ---------- */
+#whiskermenu-window {
+    border-radius: 20px;
+    border: 1px solid rgba(94, 234, 212, 0.34);
+    background-color: rgba(10, 4, 32, 0.97);
+    background-image: linear-gradient(155deg,
+        rgba(45, 212, 191, 0.16) 0%,
+        rgba(99, 102, 241, 0.14) 48%,
+        rgba(232, 121, 249, 0.18) 100%);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.60),
+                inset 0 0 30px rgba(139, 92, 246, 0.18);
+}
+#whiskermenu-window > frame > border {
+    border-radius: 20px;
+}
+#whiskermenu-window treeview {
+    border-radius: 11px;
+}
+#whiskermenu-window treeview:hover {
+    background-image: linear-gradient(90deg, rgba(45, 212, 191, 0.20), rgba(139, 92, 246, 0.22));
+}
+#whiskermenu-window treeview:selected {
+    background-color: #14B8A6;
+    background-image: linear-gradient(90deg, #14B8A6, #6366F1 55%, #A855F7);
+    color: #05030D;
+}
+#whiskermenu-window button:hover {
+    background-image: linear-gradient(180deg, rgba(45, 212, 191, 0.24), rgba(139, 92, 246, 0.26));
+    background-color: transparent;
+}
+#whiskermenu-window .profile-button {
+    border-radius: 13px;
+}
+
+/* ---------- меню / поповеры ---------- */
+menu,
+.menu,
+.context-menu,
+popover.background {
+    border-radius: 13px;
+    border: 1px solid rgba(139, 92, 246, 0.36);
+    background-color: rgba(13, 5, 38, 0.98);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+menuitem:hover {
+    background-image: linear-gradient(90deg, rgba(45, 212, 191, 0.26), rgba(232, 121, 249, 0.26));
+    background-color: transparent;
+}
+
+/* ---------- кнопки ---------- */
+button {
+    border-radius: 10px;
+    border-color: rgba(139, 92, 246, 0.36);
+    background-color: #170A33;
+    background-image: linear-gradient(180deg, #241046, #170A33);
+}
+button:hover {
+    background-image: linear-gradient(180deg, #34196A, #241046);
+    border-color: rgba(45, 212, 191, 0.50);
+}
+button:active,
+button:checked {
+    background-color: #14B8A6;
+    background-image: linear-gradient(135deg, #14B8A6, #6366F1 55%, #A855F7);
+    color: #05030D;
+}
+button.flat,
+button.flat:hover {
+    background-image: none;
+}
+button:focus {
+    outline-color: rgba(45, 212, 191, 0.70);
+    outline-offset: -1px;
+}
+
+/* ---------- прогресс / переключатели / шкалы ---------- */
+progressbar progress {
+    background-color: #14B8A6;
+    background-image: linear-gradient(90deg, #22D3EE, #2DD4BF, #6366F1, #A855F7);
+}
+levelbar block.filled {
+    background-image: linear-gradient(90deg, #2DD4BF, #6366F1, #E879F9);
+}
+switch:checked {
+    background-color: #14B8A6;
+    background-image: linear-gradient(90deg, #14B8A6, #8B5CF6);
+}
+scale highlight {
+    background-image: linear-gradient(90deg, #2DD4BF, #A855F7);
+}
+notebook > header > tabs > tab:checked {
+    box-shadow: inset 0 -2px 0 #2DD4BF;
+}
+
+/* ---------- поля ввода ---------- */
+entry,
+spinbutton {
+    border-radius: 10px;
+    border-color: rgba(139, 92, 246, 0.36);
+}
+entry:focus,
+spinbutton:focus {
+    border-color: #2DD4BF;
+    box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.40),
+                0 0 12px rgba(45, 212, 191, 0.20);
+}
+
+/* ---------- подсказки ---------- */
+tooltip {
+    border-radius: 11px;
+    border: 1px solid rgba(94, 234, 212, 0.38);
+    background-color: rgba(13, 5, 38, 0.98);
+    background-image: linear-gradient(120deg, rgba(45, 212, 191, 0.16), rgba(139, 92, 246, 0.18));
+}
+tooltip label { color: #F0EAFF; }
+
+/* ---------- уведомления ---------- */
+#XfceNotifyWindow {
+    border-radius: 18px;
+    border: 1px solid rgba(45, 212, 191, 0.46);
+    background-color: rgba(13, 5, 38, 0.97);
+    background-image: linear-gradient(150deg,
+        rgba(45, 212, 191, 0.18) 0%,
+        rgba(99, 102, 241, 0.16) 55%,
+        rgba(232, 121, 249, 0.20) 100%);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55),
+                inset 0 0 24px rgba(139, 92, 246, 0.16);
+}
+#XfceNotifyWindow .summary {
+    font-weight: 700;
+    color: #F0EAFF;
+}
+#XfceNotifyWindow .body { color: #D3C6F2; }
+#XfceNotifyWindow button { border-radius: 11px; }
+
+/* ---------- полосы прокрутки ---------- */
+scrollbar slider {
+    border-radius: 8px;
+    background-color: rgba(182, 163, 232, 0.35);
+    background-image: linear-gradient(180deg, rgba(45, 212, 191, 0.65), rgba(139, 92, 246, 0.65));
+    min-width: 6px;
+    min-height: 6px;
+}
+scrollbar slider:hover {
+    background-image: linear-gradient(180deg, #2DD4BF, #8B5CF6);
+}
+scrollbar slider:active {
+    background-image: linear-gradient(180deg, #22D3EE, #E879F9);
+}
+
+/* бирюзовая линия должна проходить и под wrapper-плагинами */
+#XfcePanelWindowWrapper {
+    border-bottom: 1px solid rgba(94, 234, 212, 0.28);
+}

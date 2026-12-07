@@ -1,0 +1,36 @@
+diff --git a/panel-plugin/battery.c b/panel-plugin/battery.c
+index 7115310..89cc421 100644
+--- a/panel-plugin/battery.c
++++ b/panel-plugin/battery.c
+@@ -1028,22 +1028,26 @@ battmon_set_size(XfcePanelPlugin *plugin, int size, t_battmon *battmon)
+ 
+     size /= xfce_panel_plugin_get_nrows (battmon->plugin);
+     icon_size = xfce_panel_plugin_get_icon_size(XFCE_PANEL_PLUGIN (battmon->plugin));
+-    border_width = size > 26 ? 2 : 1;
++    border_width = size > 26 ? 6 : 3; /* PATCH: inset battery from capsule edges */
+     DBG("set_size(%d)", size);
+ 
+     if (xfce_panel_plugin_get_orientation(plugin) == GTK_ORIENTATION_HORIZONTAL)
+     {
+         /* force size of the panel plugin */
+         gtk_widget_set_size_request(GTK_WIDGET(battmon->plugin), -1, size);
+-        /* size of the progressbar */
+-        gtk_widget_set_size_request(GTK_WIDGET(battmon->battstatus), 8, -1);
++        /* size of the progressbar; PATCH: inset it from capsule edges */
++        gtk_widget_set_size_request(GTK_WIDGET(battmon->battstatus), 8,
++                                    size - 2 * border_width);
++        gtk_widget_set_valign(GTK_WIDGET(battmon->battstatus), GTK_ALIGN_CENTER);
+     }
+     else
+     {
+         /* size of the plugin */
+         gtk_widget_set_size_request(GTK_WIDGET(battmon->plugin), size, -1);
+-        /* size of the progressbar */
+-        gtk_widget_set_size_request(GTK_WIDGET(battmon->battstatus), -1, 8);
++        /* size of the progressbar; PATCH: inset it from capsule edges */
++        gtk_widget_set_size_request(GTK_WIDGET(battmon->battstatus),
++                                    size - 2 * border_width, 8);
++        gtk_widget_set_halign(GTK_WIDGET(battmon->battstatus), GTK_ALIGN_CENTER);
+     }
+ 
+     gtk_container_set_border_width (GTK_CONTAINER (battmon->ebox), border_width);

@@ -1,0 +1,190 @@
+diff --git a/panel/panel-window.c b/panel/panel-window.c
+index ad7209f..f4bade9 100644
+--- a/panel/panel-window.c
++++ b/panel/panel-window.c
+@@ -35,6 +35,7 @@
+ #include "libxfce4panel/xfce-panel-plugin-provider.h"
+ 
+ #ifdef ENABLE_X11
++#include <math.h>
+ #include <X11/Xatom.h>
+ #include <X11/Xlib.h>
+ #include <libxfce4windowing/xfw-x11.h>
+@@ -1642,6 +1643,42 @@ panel_window_get_preferred_height_for_width (GtkWidget *widget,
+ 
+ 
+ 
++static void
++panel_window_update_shape (GtkWidget *widget,
++                           gint width,
++                           gint height)
++{
++  const gint radius = 23;
++  cairo_region_t *region;
++  cairo_rectangle_int_t rect;
++  gint y, dy, dx;
++
++  rect.x = 0; rect.y = 0; rect.width = width; rect.height = height;
++  region = cairo_region_create_rectangle (&rect);
++
++  for (y = 0; y < radius; y++)
++    {
++      dy = radius - y;
++      dx = radius - (gint) (sqrt (radius * radius - dy * dy) + 0.5);
++      if (dx <= 0)
++        continue;
++
++      rect.x = 0; rect.y = y; rect.width = dx; rect.height = 1;
++      cairo_region_subtract_rectangle (region, &rect);
++      rect.x = width - dx; rect.y = y; rect.width = dx; rect.height = 1;
++      cairo_region_subtract_rectangle (region, &rect);
++      rect.x = 0; rect.y = height - 1 - y; rect.width = dx; rect.height = 1;
++      cairo_region_subtract_rectangle (region, &rect);
++      rect.x = width - dx; rect.y = height - 1 - y; rect.width = dx; rect.height = 1;
++      cairo_region_subtract_rectangle (region, &rect);
++    }
++
++  gtk_widget_shape_combine_region (widget, region);
++  cairo_region_destroy (region);
++}
++
++
++
+ static void
+ panel_window_size_allocate (GtkWidget *widget,
+                             GtkAllocation *alloc)
+@@ -1653,6 +1690,7 @@ panel_window_size_allocate (GtkWidget *widget,
+   GtkWidget *child;
+ 
+   gtk_widget_set_allocation (widget, alloc);
++  panel_window_update_shape (widget, alloc->width, alloc->height);
+   window->alloc = *alloc;
+ 
+   if (G_UNLIKELY (window->autohide_behavior != AUTOHIDE_BEHAVIOR_NEVER
+@@ -4117,8 +4155,14 @@ panel_window_plugin_set_size (GtkWidget *widget,
+   panel_return_if_fail (XFCE_IS_PANEL_PLUGIN_PROVIDER (widget));
+   panel_return_if_fail (PANEL_IS_WINDOW (user_data));
+ 
++  gint size = PANEL_WINDOW (user_data)->size;
++
++  /* PATCH: inset external plugin wrappers so icons do not touch the capsule */
++  if (PANEL_IS_PLUGIN_EXTERNAL (widget))
++    size = MAX (1, size - 10);
++
+   xfce_panel_plugin_provider_set_size (XFCE_PANEL_PLUGIN_PROVIDER (widget),
+-                                       PANEL_WINDOW (user_data)->size);
++                                       size);
+ }
+ 
+ 
+diff --git a/plugins/systray/sn-plugin.c b/plugins/systray/sn-plugin.c
+index 58cdc4a..2195faf 100644
+--- a/plugins/systray/sn-plugin.c
++++ b/plugins/systray/sn-plugin.c
+@@ -234,6 +234,9 @@ sn_plugin_item_added (SnPlugin *plugin,
+   sn_config_add_known_item (plugin->config, SN_ITEM_TYPE_DEFAULT, sn_item_get_name (item));
+ 
+   gtk_container_add (GTK_CONTAINER (plugin->sn_box), button);
++      /* PATCH: inset status-notifier icons from the panel capsule edges */
++      gtk_widget_set_margin_top (button, 5);
++      gtk_widget_set_margin_bottom (button, 5);
+   gtk_widget_show (button);
+ }
+ #endif
+diff --git a/plugins/systray/systray.c b/plugins/systray/systray.c
+index de1977d..702c8e2 100644
+--- a/plugins/systray/systray.c
++++ b/plugins/systray/systray.c
+@@ -372,6 +372,9 @@ systray_plugin_icon_added (SystrayManager *manager,
+ 
+   systray_plugin_names_update_icon (icon, plugin);
+   gtk_container_add (GTK_CONTAINER (plugin->systray_box), icon);
++  /* PATCH: inset legacy tray icons from the panel capsule edges */
++  gtk_widget_set_margin_top (icon, 5);
++  gtk_widget_set_margin_bottom (icon, 5);
+   gtk_widget_show (icon);
+ 
+   panel_debug_filtered (PANEL_DEBUG_SYSTRAY, "added %s[%p] icon",
+diff --git a/wrapper/main.c b/wrapper/main.c
+index f06f834..ed6da95 100644
+--- a/wrapper/main.c
++++ b/wrapper/main.c
+@@ -347,6 +347,9 @@ main (gint argc,
+         }
+ 
+       gtk_container_add (GTK_CONTAINER (plug), GTK_WIDGET (provider));
++  /* PATCH: keep external plugin content inside the panel capsule */
++  gtk_widget_set_margin_top (GTK_WIDGET (provider), 5);
++  gtk_widget_set_margin_bottom (GTK_WIDGET (provider), 5);
+       g_object_add_weak_pointer (G_OBJECT (plug), (gpointer *) &plug);
+       gtk_widget_show (plug);
+ 
+diff --git a/wrapper/wrapper-plug-x11.c b/wrapper/wrapper-plug-x11.c
+index 4da150e..c775c85 100644
+--- a/wrapper/wrapper-plug-x11.c
++++ b/wrapper/wrapper-plug-x11.c
+@@ -88,6 +88,22 @@ wrapper_plug_x11_class_init (WrapperPlugX11Class *klass)
+ 
+ 
+ 
++static void
++wrapper_plug_x11_realize (GtkWidget *widget,
++                          gpointer user_data)
++{
++  GdkWindow *window = gtk_widget_get_window (widget);
++
++  if (window != NULL)
++    {
++      cairo_pattern_t *pattern = cairo_pattern_create_rgba (0.0, 0.0, 0.0, 0.0);
++      gdk_window_set_background_pattern (window, pattern);
++      cairo_pattern_destroy (pattern);
++    }
++}
++
++
++
+ static void
+ wrapper_plug_x11_init (WrapperPlugX11 *plug)
+ {
+@@ -97,6 +113,10 @@ wrapper_plug_x11_init (WrapperPlugX11 *plug)
+ 
+   gtk_widget_set_name (GTK_WIDGET (plug), "XfcePanelWindowWrapper");
+ 
++  /* PATCH: let the panel background show through external plugins */
++  gtk_widget_set_app_paintable (GTK_WIDGET (plug), TRUE);
++  g_signal_connect (plug, "realize", G_CALLBACK (wrapper_plug_x11_realize), NULL);
++
+   /* set the colormap */
+   screen = gtk_window_get_screen (GTK_WINDOW (plug));
+   visual = gdk_screen_get_rgba_visual (screen);
+@@ -114,7 +134,7 @@ wrapper_plug_x11_init (WrapperPlugX11 *plug)
+   plug->style_provider = GTK_STYLE_PROVIDER (gtk_css_provider_new ());
+ 
+   gtk_style_context_add_provider (context, plug->style_provider,
+-                                  GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
++                                  GTK_STYLE_PROVIDER_PRIORITY_USER + 1);
+ }
+ 
+ 
+@@ -201,14 +221,13 @@ wrapper_plug_x11_set_background_color (WrapperPlug *plug,
+       return;
+     }
+ 
+-  if (gdk_rgba_parse (&rgba, color))
+-    {
+-      str = gdk_rgba_to_string (&rgba);
+-      css = g_strdup_printf ("* { background: %s; }", str);
+-      gtk_css_provider_load_from_data (GTK_CSS_PROVIDER (xplug->style_provider), css, -1, NULL);
+-      g_free (css);
+-      g_free (str);
+-    }
++  /* PATCH: always transparent, so the panel window background shows through */
++  (void) rgba;
++  (void) str;
++  (void) color;
++  css = g_strdup ("* { background-color: transparent; background-image: none; border: none; box-shadow: none; -gtk-icon-shadow: none; outline: none; }");
++  gtk_css_provider_load_from_data (GTK_CSS_PROVIDER (xplug->style_provider), css, -1, NULL);
++  g_free (css);
+ }
+ 
+ 

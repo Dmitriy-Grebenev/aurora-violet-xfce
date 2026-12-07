@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# ============================================================
+#  Aurora Glass — переключение режимов
+#    work : xfwm compositor, без blur, максимальная отзывчивость
+#    wow  : picom (blur + скругления + тени), «стекло»
+#  Использование: aurora-mode [work|wow|toggle]
+# ============================================================
+set -u
+
+STATE="${XDG_CACHE_HOME:-$HOME/.cache}/aurora-mode"
+A="${AURORA_DIR:-$(cat "$HOME/.config/aurora/path" 2>/dev/null || echo "$HOME/xfce-aurora")}"
+PICOM_CONF="$A/picom.conf"
+PANEL="xfce4-panel"
+CH="xfce4-panel"
+
+panel_alpha() {
+    xfconf-query -c "$CH" -p /panels/panel-0/background-rgba -n \
+        -t double -s 0.051 -t double -s 0.024 -t double -s 0.125 -t double -s "$1" \
+        >/dev/null 2>&1 || true
+}
+
+term_darkness() {
+    xfconf-query -c xfce4-terminal -p /background-darkness -s "$1" >/dev/null 2>&1 || true
+}
+
+notify() {
+    notify-send -a "Aurora" -i "$A/wallpapers/aurora-orb-128.png" \
+        -t 2500 "$1" "$2" >/dev/null 2>&1 || true
+}
+
+apply_work() {
+    # сначала гасим picom, затем возвращаем композитор xfwm
+    pkill -x picom >/dev/null 2>&1 || true
+    sleep 0.2
+    xfconf-query -c xfwm4 -p /general/use_compositing -s true >/dev/null 2>&1 || true
+    xfconf-query -c xfwm4 -p /general/frame_opacity -s 100 >/dev/null 2>&1 || true
+    xfconf-query -c xfwm4 -p /general/inactive_opacity -s 100 >/dev/null 2>&1 || true
+    panel_alpha 1.0
+    term_darkness 0.86
+    mkdir -p "$(dirname "$STATE")"
+    printf 'work\n' > "$STATE"
+}
+
+apply_wow() {
+    if ! command -v picom >/dev/null 2>&1; then
+        notify "Режим Wow недоступен" "Не установлен picom"
+        return 1
+    fi
+    # отключаем композитор xfwm и запускаем picom
+    xfconf-query -c xfwm4 -p /general/use_compositing -s false >/dev/null 2>&1 || true
+    sleep 0.15
+    if ! pgrep -x picom >/dev/null 2>&1; then
+        picom --config "$PICOM_CONF" -b >/dev/null 2>&1 || {
+            xfconf-query -c xfwm4 -p /general/use_compositing -s true >/dev/null 2>&1 || true
+            notify "Ошибка" "Не удалось запустить picom"
+            return 1
+        }
+    fi
+    panel_alpha 0.86
+    term_darkness 0.72
+    mkdir -p "$(dirname "$STATE")"
+    printf 'wow\n' > "$STATE"
+}
+
+current() {
+    if pgrep -x picom >/dev/null 2>&1; then
+        echo "wow"
+    else
+        cat "$STATE" 2>/dev/null || echo "work"
+    fi
+}
+
+case "${1:-toggle}" in
+    work)  apply_work; notify "Режим Work" "Максимальная отзывчивость · без blur" ;;
+    wow)   apply_wow && notify "Режим Wow" "Стекло, blur и скругления включены" ;;
+    toggle|"")
+        if [ "$(current)" = "wow" ]; then
+            apply_work; notify "Режим Work" "Blur выключен · максимальная отзывчивость"
+        else
+            apply_wow && notify "Режим Wow" "Стекло, blur и скругления включены"
+        fi
+        ;;
+    status) current ;;
+    *) echo "usage: aurora-mode [work|wow|toggle|status]" >&2; exit 2 ;;
+esac

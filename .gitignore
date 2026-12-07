@@ -1,0 +1,30 @@
+# builds and experiments
+build/
+*-src/
+patched-panel/
+backup-*/
+panel-before-patch-*/
+
+# logs, caches, thumbnails
+*.log
+*.cache
+.cache/
+__pycache__/
+
+# local screenshots not meant for the repo
+screen-*.png
+panel-after.png
+panel-patched*.png
+panel-uniform.png
+panel-transparent.png
+font-preview.png
+font-preview-2.png
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# extracted deploy assets
+fonts/
+themes/
+dist/

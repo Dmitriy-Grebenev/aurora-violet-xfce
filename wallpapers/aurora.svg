@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 2560 1440">
+  <defs>
+    <radialGradient id="teal" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#14B8A6" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#0B1220" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violet" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.68"/>
+      <stop offset="45%" stop-color="#7C3AED" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0B1220" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="indigo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#4338CA" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0B1220" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cyan" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#0B1220" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="ribbon1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#6366F1" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="ribbon2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.35"/>
+      <stop offset="55%" stop-color="#8B5CF6" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0.22"/>
+    </linearGradient>
+
+    <radialGradient id="vignette" cx="50%" cy="45%" r="72%">
+      <stop offset="55%" stop-color="#05070B" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#05070B" stop-opacity="0.88"/>
+    </radialGradient>
+
+    <filter id="blurXL" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="130"/>
+    </filter>
+    <filter id="blurL" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="80"/>
+    </filter>
+    <filter id="blurM" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="38"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+
+  <rect width="2560" height="1440" fill="#06080D"/>
+
+  <!-- aurora blobs -->
+  <ellipse cx="430" cy="330" rx="980" ry="760" fill="url(#teal)" filter="url(#blurXL)"/>
+  <ellipse cx="2150" cy="380" rx="920" ry="720" fill="url(#violet)" filter="url(#blurXL)"/>
+  <ellipse cx="1280" cy="1380" rx="1180" ry="640" fill="url(#indigo)" filter="url(#blurXL)"/>
+  <ellipse cx="1660" cy="860" rx="560" ry="380" fill="url(#cyan)" filter="url(#blurL)"/>
+
+  <!-- aurora ribbons -->
+  <g filter="url(#blurM)">
+    <path d="M-200 980 C 420 700, 760 1180, 1320 900 S 2240 520, 2820 760"
+          fill="none" stroke="url(#ribbon1)" stroke-width="190" stroke-linecap="round" opacity="0.55"/>
+    <path d="M-160 380 C 520 620, 900 220, 1480 480 S 2320 900, 2760 620"
+          fill="none" stroke="url(#ribbon2)" stroke-width="120" stroke-linecap="round" opacity="0.42"/>
+    <path d="M-120 1240 C 620 1080, 980 1340, 1580 1160 S 2380 980, 2780 1120"
+          fill="none" stroke="url(#ribbon1)" stroke-width="90" stroke-linecap="round" opacity="0.30"/>
+  </g>
+
+  <!-- fine grid -->
+  <g stroke="#FFFFFF" stroke-opacity="0.028" stroke-width="1">
+    <path d="M160 0 V1440 M320 0 V1440 M480 0 V1440 M640 0 V1440 M800 0 V1440 M960 0 V1440 M1120 0 V1440 M1280 0 V1440 M1440 0 V1440 M1600 0 V1440 M1760 0 V1440 M1920 0 V1440 M2080 0 V1440 M2240 0 V1440 M2400 0 V1440"/>
+    <path d="M0 160 H2560 M0 320 H2560 M0 480 H2560 M0 640 H2560 M0 800 H2560 M0 960 H2560 M0 1120 H2560 M0 1280 H2560"/>
+  </g>
+
+  <!-- sparse glow dots -->
+  <g fill="#D8B4FE" opacity="0.45">
+    <circle cx="1960" cy="240" r="2.2"/><circle cx="2180" cy="520" r="1.6"/>
+    <circle cx="1740" cy="160" r="1.4"/><circle cx="2360" cy="300" r="2"/>
+    <circle cx="620" cy="220" r="1.8"/><circle cx="880" cy="420" r="1.4"/>
+    <circle cx="300" cy="760" r="1.6"/><circle cx="1520" cy="1060" r="1.8"/>
+    <circle cx="1180" cy="520" r="1.3"/><circle cx="2060" cy="1120" r="1.5"/>
+  </g>
+  <g fill="#5EEAD4" opacity="0.5">
+    <circle cx="540" cy="980" r="2"/><circle cx="760" cy="820" r="1.5"/>
+    <circle cx="1400" cy="300" r="1.6"/><circle cx="980" cy="1260" r="1.7"/>
+    <circle cx="2300" cy="900" r="1.4"/><circle cx="1680" cy="620" r="1.3"/>
+  </g>
+
+  <!-- vignette + grain -->
+  <rect width="2560" height="1440" fill="url(#vignette)"/>
+  <rect width="2560" height="1440" filter="url(#grain)" opacity="0.05"/>
+</svg>
