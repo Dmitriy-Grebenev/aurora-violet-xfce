@@ -60,6 +60,20 @@ yay -S tela-circle-icon-theme bibata-cursor-theme
 
 Репозиторий занимает около 2–3 МБ: тема и шрифты лежат в сжатых `assets/*.tar.zst`, иконки и курсор — отдельные зависимости.
 
+### Другие дистрибутивы
+
+Автоматическая установка пакетов работает только в Arch/Manjaro (`pacman` + `yay`/`paru`). В других дистрибутивах зависимости ставятся вручную; `install.sh` всё равно распакует тему/шрифты и применит настройки.
+
+| Дистрибутив | Команда |
+|---|---|
+| Debian / Ubuntu | `sudo apt install xfce4-panel xfwm4 xfdesktop4 xfconf xfce4-terminal picom zstd tar xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin xfce4-battery-plugin` |
+| Fedora | `sudo dnf install xfce4-panel xfwm4 xfdesktop xfconf xfce4-terminal picom zstd tar xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin xfce4-battery-plugin` |
+| openSUSE | `sudo zypper install xfce4-panel xfwm4 xfdesktop xfconf xfce4-terminal picom zstd tar xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin xfce4-battery-plugin` |
+
+`xfce4-docklike-plugin` есть не везде (может понадобиться COPR/PPA или сборка из исходников). Без него `apply-user.sh` откатится на обычный tasklist. Tela/Bibata можно положить в `~/.icons` или `/usr/share/icons` — XFCE найдёт тему по имени.
+
+Скрипт greeter рассчитан только на **LightDM GTK greeter**; GDM/SDDM не поддерживаются.
+
 ## Что внутри
 
 - панель на всю ширину, тёмно-фиолетовая `#0D0620`, без градиента;

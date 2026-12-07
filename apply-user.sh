@@ -93,7 +93,9 @@ setp xfce4-panel /plugins/plugin-5/digital-date-font string "Tektur Medium 10"
 setp xfce4-panel /plugins/plugin-5/tooltip-format string "%A, %d %B %Y"
 
 echo "→ docklike"
-if pacman -Q xfce4-docklike-plugin >/dev/null 2>&1 && [ -f /usr/share/xfce4/panel/plugins/docklike.desktop ]; then
+if [ -f /usr/share/xfce4/panel/plugins/docklike.desktop ] \
+   || [ -f /usr/local/share/xfce4/panel/plugins/docklike.desktop ] \
+   || [ -f "$H/.local/share/xfce4/panel/plugins/docklike.desktop" ]; then
     setp xfce4-panel /plugins/plugin-10 string "docklike"
     # docklike хранит закреплённые приложения в своём rc-файле, не в xfconf
     mkdir -p "$H/.config/xfce4/panel"

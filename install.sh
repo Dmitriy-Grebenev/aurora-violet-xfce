@@ -26,6 +26,11 @@ if [ "$missing_cmds" -ne 0 ]; then
     exit 1
 fi
 
+if ! command -v pacman >/dev/null 2>&1; then
+    echo "  i автоустановка пакетов поддерживается только для Arch/Manjaro;"
+    echo "    на других дистрибутивах поставь зависимости вручную (см. README)."
+fi
+
 # Optional packages / assets. They are dependencies, not bundled.
 if command -v pacman >/dev/null 2>&1; then
     pkgs=()
