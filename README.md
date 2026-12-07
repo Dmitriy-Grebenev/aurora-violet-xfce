@@ -1,85 +1,87 @@
 # Aurora Violet XFCE
 
-Тёмно-фиолетовый верхний бар для XFCE 4.20: на всю ширину, с автоскрытием, бирюзовой линией и выразительной типографикой. Плюс режимы **Work / Wow** и опциональный экран входа LightDM.
+**English** · [Русский](README.ru.md)
 
-Это не просто набор скриншотов, а **тема-пакет**: GTK-тема, xfwm4, шрифты, обои, панель, терминал и установщик с откатом.
+A dark violet full-width top bar for XFCE 4.20: auto-hide, a teal accent line, and expressive typography. Includes **Work / Wow** modes and an optional LightDM greeter.
 
-![Панель](docs/panel.png)
+This is not just a screenshot pack: it is a **theme pack** with a GTK theme, xfwm4, fonts, wallpaper, panel, terminal, and an installer with rollback.
 
-## Быстрая установка
+![Panel](docs/panel.png)
+
+## Quick install
 
 ```bash
 git clone https://github.com/Dmitriy-Grebenev/aurora-violet-xfce.git
 cd aurora-violet-xfce
-bash install.sh          # спросит про зависимости
-# или
-bash install.sh --yes    # без вопросов, зависимости через pacman/yay
+bash install.sh          # asks about dependencies
+# or
+bash install.sh --yes    # no prompts; dependencies via pacman/yay
 ```
 
 `install.sh`:
 
-1. проверяет XFCE и зависимости, при `--yes` сам ставит недостающие пакеты через `pacman`/`yay`;
-2. делает бэкап текущих настроек в `~/.local/state/aurora-violet/`;
-3. копирует тему `Orchis-Aurora`, шрифты и обои;
-4. применяет панель, часы, терминал, обои и `aurora-mode`;
-5. перезапускает панель и рабочий стол.
+1. checks XFCE and dependencies; with `--yes` it installs missing packages via `pacman`/`yay`;
+2. backs up the current settings to `~/.local/state/aurora-violet/`;
+3. extracts the `Orchis-Aurora` theme, fonts, and wallpaper;
+4. applies the panel, clock, terminal, wallpaper, and `aurora-mode`;
+5. restarts the panel and desktop.
 
-Откат:
+Rollback:
 
 ```bash
 bash uninstall.sh
 ```
 
-## Зависимости
+## Dependencies
 
-Обязательное:
+Required:
 
 - XFCE 4.20 / GTK 3;
 - `xfce4-panel`, `xfwm4`, `xfdesktop`, `xfconf`, `xfce4-terminal`;
-- `tar` и `zstd` — для распаковки assets;
-- `picom` — для режима Wow;
+- `tar` and `zstd` — to unpack the assets;
+- `picom` — for Wow mode;
 - `xfce4-docklike-plugin`, `xfce4-whiskermenu-plugin`, `xfce4-pulseaudio-plugin`, `xfce4-battery-plugin`.
 
-Иконки и курсор **не входят** в репозиторий — они большие и распространяются отдельно:
+Icons and cursor are **not** included in the repository — they are large and distributed separately:
 
 ```bash
-# Arch / Manjaro, имена пакетов могут отличаться
+# Arch / Manjaro; package names may vary
 yay -S tela-circle-icon-theme bibata-cursor-theme
 ```
 
-Либо положи вручную:
+Or place them manually:
 
 ```text
 ~/.icons/Tela-circle-purple
 ~/.icons/Bibata-Modern-Ice
 ```
 
-Без них установка тоже работает — XFCE возьмёт fallback-тему, но вид будет не тот. `install.sh --yes` попробует поставить их из AUR.
+The install still works without them — XFCE falls back to another theme, but the look will be different. `install.sh --yes` tries to install them from AUR.
 
-Репозиторий занимает около 2 МБ: тема и шрифты лежат в сжатых `assets/*.tar.zst`, иконки и курсор — отдельные зависимости.
+The repository is about 2–3 MB: the theme and fonts are stored as compressed `assets/*.tar.zst`; icons and cursor are separate dependencies.
 
-## Что внутри
+## What's inside
 
-- панель на всю ширину, тёмно-фиолетовая `#0D0620`, без градиента;
-- автоскрытие: уезжает и выезжает при наведении на верхний край;
-- бирюзовая линия снизу проходит под всеми плагинами;
-- шрифты: **Tektur** (UI), **Unbounded** (заголовки), **Rubik Glitch** (время), **Cascadia Code** (моно/терминал), **Onest** (запасной) — упакованы в `assets/fonts.tar.zst`;
-- тема **Orchis-Aurora** (GTK3/4 + xfwm4) — включена в `assets/theme.tar.zst`;
-- обои `violet-aurora.jpg`;
-- режимы **Work / Wow** по `Super+Shift+W`;
-- LightDM greeter — опционально;
-- экспериментальные патчи `xfce4-panel` и battery — отдельно, не применяются по умолчанию.
+- full-width panel, dark violet `#0D0620`, no gradient;
+- auto-hide: slides away and appears when the pointer reaches the top edge;
+- teal bottom line continues under every plugin;
+- fonts: **Tektur** (UI), **Unbounded** (headings), **Rubik Glitch** (clock), **Cascadia Code** (mono/terminal), **Onest** (fallback) — packed in `assets/fonts.tar.zst`;
+- **Orchis-Aurora** theme (GTK3/4 + xfwm4) — packed in `assets/theme.tar.zst`;
+- wallpaper `violet-aurora.jpg`;
+- **Work / Wow** modes on `Super+Shift+W`;
+- optional LightDM greeter;
+- experimental `xfce4-panel` and battery patches — separate, not applied by default.
 
-## Перенос на другое устройство
+## Portable deployment
 
-Собери переносимый архив (тема и шрифты уже внутри как сжатые assets):
+Build a portable archive (theme and fonts are already included as compressed assets):
 
 ```bash
 bash pack.sh
-# dist/aurora-violet-theme-YYYYMMDD.tar.gz (~2 МБ)
+# dist/aurora-violet-theme-YYYYMMDD.tar.gz (~2 MB)
 ```
 
-На другом устройстве:
+On another device:
 
 ```bash
 tar -xzf aurora-violet-theme-*.tar.gz
@@ -87,34 +89,34 @@ cd aurora-violet-theme-*
 bash install.sh
 ```
 
-Установщик сам подстраивает позицию панели под ширину экрана через `xrandr` (fallback — 1920). Иконки/курсор нужно поставить отдельно, как описано выше.
+The installer adapts the panel position to the screen width via `xrandr` (fallback: 1920). Icons/cursor still need to be installed separately, as described above.
 
-## Ручная установка
+## Manual install
 
-Если не нужен бэкап/установщик:
+If you do not need the backup/installer flow:
 
 ```bash
-# тема должна лежать в ~/.themes/Orchis-Aurora
+# the theme must be present in ~/.themes/Orchis-Aurora
 bash apply-user.sh
 ```
 
-`apply-user.sh` ставит шрифты в `~/.local/share/fonts/aurora`, копирует `gtk-3.0.css`/`gtk-4.0.css`, настраивает панель, docklike, часы, терминал, обои и `aurora-mode`.
+`apply-user.sh` installs fonts to `~/.local/share/fonts/aurora`, copies `gtk-3.0.css`/`gtk-4.0.css`, and configures the panel, docklike, clock, terminal, wallpaper, and `aurora-mode`.
 
-## Панель
+## Panel
 
 ```bash
-# ширина: 100 = на всю ширину
+# width: 100 = full width
 xfconf-query -c xfce4-panel -p /panels/panel-0/length -s 100
 
-# цвет #0D0620 = 13,6,32
+# color #0D0620 = 13,6,32
 xfconf-query -c xfce4-panel -p /panels/panel-0/background-rgba \
   -t double -s 0.051 -t double -s 0.024 -t double -s 0.125 -t double -s 1.0
 
-# автоскрытие: 2 = всегда
+# auto-hide: 2 = always
 xfconf-query -c xfce4-panel -p /panels/panel-0/autohide-behavior -s 2
 ```
 
-Бирюзовая линия:
+The teal line:
 
 ```css
 #XfcePanelWindow {
@@ -125,47 +127,47 @@ xfconf-query -c xfce4-panel -p /panels/panel-0/autohide-behavior -s 2
 }
 ```
 
-Вторая часть нужна потому, что внешние плагины XFCE 4.20 живут в отдельных wrapper-окнах и иначе перекрывают линию.
+The second rule is needed because XFCE 4.20 external plugins live in separate wrapper windows and would otherwise cover the line.
 
 ## Work / Wow
 
 ```bash
-aurora-mode work     # xfwm compositor, без blur
-aurora-mode wow      # picom: blur, скругления, тени
-aurora-mode toggle   # переключение
+aurora-mode work     # xfwm compositor, no blur
+aurora-mode wow      # picom: blur, rounded corners, shadows
+aurora-mode toggle   # switch
 ```
 
-Горячая клавиша `Super+Shift+W` настраивается в `apply-user.sh`. Конфиг picom — `picom.conf`.
+The `Super+Shift+W` shortcut is configured in `apply-user.sh`. Picom config: `picom.conf`.
 
-## Greeter (опционально)
+## Greeter (optional)
 
 ```bash
 pkexec bash update-greeter.sh
 ```
 
-Скрипт ставит Tektur, копирует тему и обои в системные каталоги, правит `/etc/lightdm/lightdm-gtk-greeter.conf`. Сначала сделай бэкап конфига greeter.
+The script installs Tektur, copies the theme and wallpaper to system directories, and edits `/etc/lightdm/lightdm-gtk-greeter.conf`. Back up the greeter config first.
 
-## Патчи (экспериментально)
+## Patches (experimental)
 
-В `patches/`:
+In `patches/`:
 
-- `xfce4-panel-4.20.8-aurora.patch` — прозрачные wrapper-окна, inset для внешних плагинов, скруглённая shape-маска панели;
-- `xfce4-battery-plugin-1.2.0-inset.patch` — отступы для батареи.
+- `xfce4-panel-4.20.8-aurora.patch` — transparent wrapper windows, inset for external plugins, rounded shape mask for the panel;
+- `xfce4-battery-plugin-1.2.0-inset.patch` — padding for the battery plugin.
 
-Они **не применяются** установкой выше. Это исследовательская ветка: полностью убрать фон у XEmbed-иконок трея и обеспечить идеальную линию пока не удалось. Инструкции — в `patches/README.md`.
+They are **not applied** by the installer above. This is a research branch: removing the background from XEmbed tray icons and getting a perfect line is still not fully solved. See `patches/README.md`.
 
-## Скриншоты
+## Screenshots
 
-- `docs/panel.png` — итоговая панель;
+- `docs/panel.png` — the final panel;
 
-## Лицензии
+## Licenses
 
-- скрипты и конфиги — MIT, см. `LICENSE`;
-- тема `themes/Orchis-Aurora` — GPL, см. `themes/Orchis-Aurora/COPYING`;
-- шрифты — SIL OFL 1.1, лицензии внутри `assets/fonts.tar.zst`;
-- иконки Tela и курсор Bibata устанавливаются отдельно, по лицензиям их авторов;
-- обои — проверь условия исходного изображения перед публичным распространением.
+- scripts and configs — MIT, see `LICENSE`;
+- `Orchis-Aurora` theme — GPL, `COPYING` is inside `assets/theme.tar.zst`;
+- fonts — SIL OFL 1.1, licenses are inside `assets/fonts.tar.zst`;
+- Tela icons and Bibata cursor are installed separately under their authors' licenses;
+- wallpaper — check the source image terms before public redistribution.
 
-## Благодарности
+## Credits
 
 Evil Martians (Tektur, Unbounded, Rubik Glitch), Onest, Cascadia Code, Orchis theme, Tela Circle, Bibata, XFCE.
