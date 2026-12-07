@@ -20,7 +20,7 @@ bash install.sh --yes    # без вопросов, зависимости че�
 
 `install.sh`:
 
-1. проверяет XFCE и зависимости, при `--yes` сам ставит недостающие пакеты через `pacman`/`yay`;
+1. проверяет XFCE и зависимости, при `--yes` сам ставит недостающие пакеты через `deps.sh` (`pacman`/`apt`/`dnf`/`zypper`);
 2. делает бэкап текущих настроек в `~/.local/state/aurora-violet/`;
 3. распаковывает тему `Orchis-Aurora`, шрифты и обои;
 4. применяет панель, часы, терминал, обои и `aurora-mode`;
@@ -56,26 +56,31 @@ yay -S tela-circle-icon-theme bibata-cursor-theme
 ~/.icons/Bibata-Modern-Ice
 ```
 
-Без них установка тоже работает — XFCE возьмёт fallback-тему, но вид будет не тот. `install.sh --yes` попробует поставить их из AUR.
+Без них установка тоже работает — XFCE возьмёт fallback-тему, но вид будет не тот. `install.sh --yes` попробует поставить их, где возможно (AUR на Arch).
 
 Репозиторий занимает около 2–3 МБ: тема и шрифты лежат в сжатых `assets/*.tar.zst`, иконки и курсор — отдельные зависимости.
 
-### Другие дистрибутивы
+### Поддерживаемые дистрибутивы
 
-Автоматическая установка пакетов работает только в Arch/Manjaro (`pacman` + `yay`/`paru`). В других дистрибутивах зависимости ставятся вручную; `install.sh` всё равно распакует тему/шрифты и применит настройки.
+`deps.sh` определяет пакетный менеджер и ставит основные пакеты XFCE на:
 
-| Дистрибутив | Команда |
-|---|---|
-| Debian / Ubuntu | `sudo apt install xfce4-panel xfwm4 xfdesktop4 xfconf xfce4-terminal picom zstd tar xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin xfce4-battery-plugin` |
-| Fedora | `sudo dnf install xfce4-panel xfwm4 xfdesktop xfconf xfce4-terminal picom zstd tar xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin xfce4-battery-plugin` |
-| openSUSE | `sudo zypper install xfce4-panel xfwm4 xfdesktop xfconf xfce4-terminal picom zstd tar xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin xfce4-battery-plugin` |
+- **Arch / Manjaro / EndeavourOS / Garuda / CachyOS** — `pacman`; docklike/иконки через AUR (`yay`/`paru`);
+- **Debian / Ubuntu / Linux Mint / Pop!_OS / Zorin / Kali** — `apt`;
+- **Fedora / Nobara / RHEL / Rocky / AlmaLinux** — `dnf`; для RHEL-семейства может понадобиться EPEL;
+- **openSUSE Leap / Tumbleweed / SLES** — `zypper`.
 
-`xfce4-docklike-plugin` есть не везде (может понадобиться COPR/PPA или сборка из исходников). Без него `apply-user.sh` откатится на обычный tasklist. Tela/Bibata можно положить в `~/.icons` или `/usr/share/icons` — XFCE найдёт тему по имени.
+```bash
+bash deps.sh --check   # показать, чего не хватает
+bash deps.sh --yes     # поставить доступные пакеты
+```
 
-Скрипт greeter рассчитан только на **LightDM GTK greeter**; GDM/SDDM не поддерживаются.
+`install.sh` вызывает `deps.sh` автоматически; `--no-deps` — пропустить. Опциональные компоненты, которых нет в официальных репозиториях (часто `xfce4-docklike-plugin`, Tela, Bibata), не ставятся молча — скрипт покажет ссылки. Без docklike `apply-user.sh` откатится на обычный tasklist. Tela/Bibata можно положить в `~/.icons` или `/usr/share/icons` — XFCE найдёт тему по имени.
+
+Другие дистрибутивы: поставь зависимости XFCE вручную; `install.sh` всё равно распакует тему/шрифты и применит настройки. Скрипт greeter рассчитан только на **LightDM GTK greeter**; GDM/SDDM не поддерживаются.
 
 ## Что внутри
 
+- `deps.sh` — детект зависимостей для Arch, Debian/Ubuntu, Fedora/RHEL, openSUSE;
 - панель на всю ширину, тёмно-фиолетовая `#0D0620`, без градиента;
 - автоскрытие: уезжает и выезжает при наведении на верхний край;
 - бирюзовая линия снизу проходит под всеми плагинами;

@@ -20,7 +20,7 @@ bash install.sh --yes    # no prompts; dependencies via pacman/yay
 
 `install.sh`:
 
-1. checks XFCE and dependencies; with `--yes` it installs missing packages via `pacman`/`yay`;
+1. checks XFCE and dependencies; with `--yes` it installs missing packages via `deps.sh` (`pacman`/`apt`/`dnf`/`zypper`);
 2. backs up the current settings to `~/.local/state/aurora-violet/`;
 3. extracts the `Orchis-Aurora` theme, fonts, and wallpaper;
 4. applies the panel, clock, terminal, wallpaper, and `aurora-mode`;
@@ -56,26 +56,31 @@ Or place them manually:
 ~/.icons/Bibata-Modern-Ice
 ```
 
-The install still works without them — XFCE falls back to another theme, but the look will be different. `install.sh --yes` tries to install them from AUR.
+The install still works without them — XFCE falls back to another theme, but the look will be different. `install.sh --yes` tries to install them where possible (AUR on Arch).
 
 The repository is about 2–3 MB: the theme and fonts are stored as compressed `assets/*.tar.zst`; icons and cursor are separate dependencies.
 
-### Other distributions
+### Supported distributions
 
-Automatic package installation is Arch/Manjaro-only (`pacman` + `yay`/`paru`). On other distributions install the XFCE dependencies manually; `install.sh` still extracts the theme/fonts and applies all settings.
+`deps.sh` detects the package manager and installs the core XFCE packages on:
 
-| Distribution | Suggested command |
-|---|---|
-| Debian / Ubuntu | `sudo apt install xfce4-panel xfwm4 xfdesktop4 xfconf xfce4-terminal picom zstd tar xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin xfce4-battery-plugin` |
-| Fedora | `sudo dnf install xfce4-panel xfwm4 xfdesktop xfconf xfce4-terminal picom zstd tar xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin xfce4-battery-plugin` |
-| openSUSE | `sudo zypper install xfce4-panel xfwm4 xfdesktop xfconf xfce4-terminal picom zstd tar xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin xfce4-battery-plugin` |
+- **Arch / Manjaro / EndeavourOS / Garuda / CachyOS** — `pacman`; docklike/icons via AUR (`yay`/`paru`);
+- **Debian / Ubuntu / Linux Mint / Pop!_OS / Zorin / Kali** — `apt`;
+- **Fedora / Nobara / RHEL / Rocky / AlmaLinux** — `dnf`; EPEL may be required on the RHEL family;
+- **openSUSE Leap / Tumbleweed / SLES** — `zypper`.
 
-`xfce4-docklike-plugin` is not available everywhere (for example, it may need a COPR/PPA or a manual build). Without it, `apply-user.sh` falls back to a regular tasklist. Tela/Bibata may be installed to `~/.icons` or `/usr/share/icons`; XFCE finds the theme by name either way.
+```bash
+bash deps.sh --check   # show what is missing
+bash deps.sh --yes     # install available packages
+```
 
-The greeter script is specific to the **LightDM GTK greeter**; GDM/SDDM are not covered.
+`install.sh` calls `deps.sh` automatically; use `--no-deps` to skip it. Optional components that are not in the official repositories — often `xfce4-docklike-plugin`, Tela, Bibata — are reported with manual links. Without docklike, `apply-user.sh` falls back to a regular tasklist. Tela/Bibata may live in `~/.icons` or `/usr/share/icons`; XFCE finds them by name either way.
+
+Other distributions: install the XFCE dependencies manually; `install.sh` still extracts the theme/fonts and applies the settings. The greeter script is specific to the **LightDM GTK greeter**; GDM/SDDM are not covered.
 
 ## What's inside
 
+- `deps.sh` — dependency detection for Arch, Debian/Ubuntu, Fedora/RHEL, openSUSE;
 - full-width panel, dark violet `#0D0620`, no gradient;
 - auto-hide: slides away and appears when the pointer reaches the top edge;
 - teal bottom line continues under every plugin;

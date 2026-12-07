@@ -4,7 +4,14 @@
 set -euo pipefail
 
 ASSUME_YES=0
-case "${1:-}" in -y|--yes) ASSUME_YES=1 ;; esac
+WITH_DEPS=1
+for arg in "$@"; do
+    case "$arg" in
+        -y|--yes) ASSUME_YES=1 ;;
+        --deps) WITH_DEPS=1 ;;
+        --no-deps) WITH_DEPS=0 ;;
+    esac
+done
 ask() { [ "$ASSUME_YES" -eq 1 ] && return 0; read -r -p "$1 [y/N] " a || return 1; case "$a" in [yYдД]*) return 0 ;; *) return 1 ;; esac; }
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,8 +19,16 @@ H="$HOME"
 STATE="${XDG_STATE_HOME:-$H/.local/state}/aurora-violet"
 BACKUP="$STATE/backup-$(date +%Y%m%d-%H%M%S)"
 
-echo "→ Aurora Violet: проверка окружения"
+echo "→ Aurora Violet: зависимости"
+if [ "$WITH_DEPS" -eq 1 ] && [ -f "$ROOT/deps.sh" ]; then
+    if [ "$ASSUME_YES" -eq 1 ]; then
+        bash "$ROOT/deps.sh" --yes || true
+    else
+        bash "$ROOT/deps.sh" || true
+    fi
+fi
 
+echo "→ Aurora Violet: проверка окружения"
 missing_cmds=0
 for cmd in xfce4-panel xfconf-query xfwm4 xfdesktop fc-cache tar zstd; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
@@ -26,37 +41,11 @@ if [ "$missing_cmds" -ne 0 ]; then
     exit 1
 fi
 
-if ! command -v pacman >/dev/null 2>&1; then
-    echo "  i автоустановка пакетов поддерживается только для Arch/Manjaro;"
-    echo "    на других дистрибутивах поставь зависимости вручную (см. README)."
-fi
-
-# Optional packages / assets. They are dependencies, not bundled.
-if command -v pacman >/dev/null 2>&1; then
-    pkgs=()
-    for pkg in xfce4-docklike-plugin xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin xfce4-battery-plugin; do
-        pacman -Q "$pkg" >/dev/null 2>&1 || pkgs+=("$pkg")
-    done
-    if [ "${#pkgs[@]}" -gt 0 ]; then
-        echo "  ! не хватает пакетов: ${pkgs[*]}"
-        if ask "Установить их через pacman?"; then
-            sudo pacman -S --needed --noconfirm "${pkgs[@]}" || true
-        fi
-    fi
-fi
-
 need_icons=0
 [ -d "$H/.icons/Tela-circle-purple" ] || { echo "  ! нет иконок ~/.icons/Tela-circle-purple"; need_icons=1; }
 [ -d "$H/.icons/Bibata-Modern-Ice" ] || { echo "  ! нет курсора ~/.icons/Bibata-Modern-Ice"; need_icons=1; }
 if [ "$need_icons" -ne 0 ]; then
-    if command -v yay >/dev/null 2>&1 || command -v paru >/dev/null 2>&1; then
-        AUR_HELPER="$(command -v yay || command -v paru)"
-        if ask "Поставить Tela/Bibata из AUR через ${AUR_HELPER##*/}?"; then
-            "$AUR_HELPER" -S --needed --noconfirm tela-circle-icon-theme bibata-cursor-theme || true
-        fi
-    else
-        echo "  Поставь Tela-circle-purple и Bibata-Modern-Ice в ~/.icons вручную или через AUR-хелпер."
-    fi
+    echo "  Можно продолжить без них — будет fallback-тема."
 fi
 
 missing_assets=0
